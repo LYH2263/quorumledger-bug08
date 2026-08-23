@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <title>法定人数记账</title>
+  <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+  <header><h1>多副本法定人数记账</h1></header>
+  <main>
+    <section id="health"></section>
+    <section>
+      <h2>写入</h2>
+      <input id="key" placeholder="键"/>
+      <textarea id="value" rows="3" placeholder="值"></textarea>
+      <button id="append">追加</button>
+      <pre id="append-out"></pre>
+    </section>
+    <section>
+      <h2>读取</h2>
+      <input id="read-key" placeholder="键"/>
+      <select id="level">
+        <option value="committed">已提交</option>
+        <option value="half">含半提交</option>
+      </select>
+      <button id="read">读取</button>
+      <pre id="read-out"></pre>
+    </section>
+    <section>
+      <h2>最近条目</h2>
+      <button id="refresh">刷新</button>
+      <pre id="entries"></pre>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+body { font-family: system-ui, sans-serif; margin: 1rem 2rem; background: #f7f8fa; color: #222; }
+header h1 { margin-bottom: 0.5rem; }
+section { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+input, textarea, select { display: block; width: 100%; max-width: 32rem; margin: 0.4rem 0; padding: 0.4rem; }
+button { margin: 0.4rem 0.4rem 0.4rem 0; padding: 0.4rem 0.8rem; cursor: pointer; }
+pre { background: #f0f2f5; padding: 0.6rem; overflow: auto; font-size: 0.9rem; }
+#health { font-weight: 600; }
