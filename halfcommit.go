@@ -22,6 +22,7 @@ func (e *Engine) promoteIfReady(seq uint64) (*Entry, bool) {
     raw.Phase = PhaseCommitted
     raw.Acks = acks
     raw.CommitAt = ent.CommitAt
+    e.idx.MarkCommitted(seq)
     e.acks.Clear(seq)
     e.metrics.OK()
     if e.audit != nil {

@@ -46,6 +46,7 @@ func (e *Engine) ForceCommit(seq uint64) (*Entry, error) {
     raw.Phase = PhaseCommitted
     raw.CommitAt = e.opts.Clock.Now()
     raw.Acks = raw.Needed
+    e.idx.MarkCommitted(seq)
     e.acks.Clear(seq)
     if e.disk != nil {
         _ = e.disk.PutEntry(entryToRecord(raw))

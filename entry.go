@@ -12,12 +12,16 @@ type entryIndex struct {
 	bySeq  map[uint64]*Entry
 	order  []uint64
 	latest map[string]uint64
+	// latestCommitted 记录每个 key 最高已提交序号，
+	// 保证已提交读不被更新的 pending 条目遮蔽。
+	latestCommitted map[string]uint64
 }
 
 func newEntryIndex() *entryIndex {
 	return &entryIndex{
-		bySeq:  make(map[uint64]*Entry),
-		latest: make(map[string]uint64),
+		bySeq:           make(map[uint64]*Entry),
+		latest:          make(map[string]uint64),
+		latestCommitted: make(map[string]uint64),
 	}
 }
 
@@ -36,7 +40,28 @@ func (idx *entryIndex) Put(e *Entry) error {
 	if !ok || e.Seq >= prev {
 		idx.latest[e.Key] = e.Seq
 	}
+	if cp.Phase == PhaseCommitted {
+		idx.markCommitted(cp)
+	}
 	return nil
+}
+
+// markCommitted 登记某 seq 为已提交，刷新对应 key 的已提交最新指针。
+func (idx *entryIndex) markCommitted(e *Entry) {
+	prev, ok := idx.latestCommitted[e.Key]
+	if !ok || e.Seq >= prev {
+		idx.latestCommitted[e.Key] = e.Seq
+	}
+}
+
+// MarkCommitted 在条目由 pending 提升为 committed 后调用，
+// 同步已提交最新指针。调用方负责设置 Phase，本函数只维护指针。
+func (idx *entryIndex) MarkCommitted(seq uint64) {
+	e, ok := idx.bySeq[seq]
+	if !ok {
+		return
+	}
+	idx.markCommitted(e)
 }
 
 func (idx *entryIndex) GetSeq(seq uint64) (*Entry, bool) {
@@ -48,7 +73,14 @@ func (idx *entryIndex) GetSeq(seq uint64) (*Entry, bool) {
 }
 
 func (idx *entryIndex) LatestKey(key string, minPhase Phase) (*Entry, bool) {
-	seq, ok := idx.latest[key]
+	var seq uint64
+	var ok bool
+	if minPhase == PhaseCommitted {
+		// 已提交读只看已提交指针，pending 条目不参与遮蔽。
+		seq, ok = idx.latestCommitted[key]
+	} else {
+		seq, ok = idx.latest[key]
+	}
 	if !ok {
 		return nil, false
 	}
